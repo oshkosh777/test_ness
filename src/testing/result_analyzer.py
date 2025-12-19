@@ -39,7 +39,7 @@ class ResultAnalyzer:
             "skewness": float(stats.skew(values)),  # א-סימטריה
             "kurtosis": float(stats.kurtosis(values)),  # התפלגות
             "confidence_interval_95": list(stats.t.interval(
-                alpha=0.95,
+                confidence=0.95,
                 df=len(values)-1,
                 loc=np.mean(values),
                 scale=stats.sem(values)
@@ -48,7 +48,7 @@ class ResultAnalyzer:
 
         # בדיקת נורמליות
         _, normality_p_value = stats.normaltest(values)
-        advanced_results["is_normal_distribution"] = normality_p_value > 0.05
+        advanced_results["is_normal_distribution"] = bool(normality_p_value > 0.05)
 
         # זיהוי חריגים
         q1 = np.percentile(values, 25)
