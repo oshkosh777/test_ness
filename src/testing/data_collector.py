@@ -3,6 +3,9 @@ from typing import List, Dict
 import threading
 import queue
 
+from Ammeters.client import request_current_from_ammeter
+
+
 class DataCollector:
     def __init__(self, config: Dict):
         self.config = config
@@ -31,7 +34,7 @@ class DataCollector:
             measurement = self.measurement_queue.get()
             measurements.append({
                 "timestamp": time.time(),
-                "value": measurement,
+                "value": float(measurement),
                 "test_id": test_id
             })
             
@@ -43,7 +46,7 @@ class DataCollector:
         עובד שאוסף את המדידות בתהליכון נפרד
         """
         ammeter_config = self.config["ammeters"][ammeter_type]
-        
+
         for _ in range(total_measurements):
             start_time = time.time()
             
@@ -64,4 +67,5 @@ class DataCollector:
         """
         # כאן צריך לממש את הקריאה לאמפרמטר הספציפי
         # using existing ammeter code
-        pass 
+        command = config["command"].encode()
+        return request_current_from_ammeter(port = config['port'], command = command)

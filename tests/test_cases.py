@@ -6,6 +6,7 @@ import unittest
 from src.testing.test_framework import AmmeterTestFramework
 import threading
 import time
+from src.utils.config import load_config
 from src.ammeters.main import (
     run_greenlee_emulator,
     run_entes_emulator,
@@ -33,13 +34,14 @@ class TestAmmeterFramework(unittest.TestCase):
         """
         הכנה לפני כל בדיקה
         """
-        self.framework = AmmeterTestFramework()
+        config = load_config("config/test_config.yaml")
+        self.framework = AmmeterTestFramework(config)
 
     def test_greenlee_measurements(self):
         """
         בדיקת מדידות של Greenlee
         """
-        results = self.framework.run_test("greenlee")
+        results = self.framework.run_test("GreenleeAmmeter")
         self.assertIn("metadata", results)
         self.assertIn("measurements", results)
         self.assertIn("analysis", results)
@@ -53,7 +55,7 @@ class TestAmmeterFramework(unittest.TestCase):
         """
         בדיקת מדידות של ENTES
         """
-        results = self.framework.run_test("entes")
+        results = self.framework.run_test("EntesAmmeter")
         self.assertIn("analysis", results)
         
         # בדיקת הניתוח הסטטיסטי
@@ -66,11 +68,11 @@ class TestAmmeterFramework(unittest.TestCase):
         """
         בדיקת מדידות של CIRCUTOR
         """
-        results = self.framework.run_test("circutor")
+        results = self.framework.run_test("CircutorAmmeter")
         
         # בדיקת המטא-דאטה
         metadata = results["metadata"]
-        self.assertEqual(metadata["ammeter_type"], "circutor")
+        self.assertEqual(metadata["ammeter_type"], "CircutorAmmeter")
         self.assertIn("test_id", metadata)
         self.assertIn("timestamp", metadata)
 

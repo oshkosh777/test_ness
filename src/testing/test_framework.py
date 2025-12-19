@@ -1,25 +1,26 @@
+import threading
 import time
 import uuid
 from datetime import datetime
 from typing import Dict, List, Optional
 
-from ..utils.config import load_config
 from .data_collector import DataCollector
 from .result_analyzer import ResultAnalyzer
 from .visualizer import DataVisualizer
 
 class AmmeterTestFramework:
-    def __init__(self, config_path: str = "config/test_config.yaml"):
-        self.config = load_config(config_path)
+    def __init__(self, config: Dict):
+        self.config = config
         self.data_collector = DataCollector(self.config)
         self.result_analyzer = ResultAnalyzer(self.config)
         self.visualizer = DataVisualizer(self.config)
         self.test_id = str(uuid.uuid4())
-        
+
     def run_test(self, ammeter_type: str) -> Dict:
         """
         הרצת בדיקה מלאה על אמפרמטר ספציפי
         """
+
         # איסוף נתונים
         measurements = self.data_collector.collect_measurements(
             ammeter_type=ammeter_type,
@@ -62,10 +63,10 @@ class AmmeterTestFramework:
         """
         import json
         import os
-        
+
         save_path = self.config["result_management"]["save_path"]
         filename = f"{save_path}/{results['metadata']['test_id']}.json"
         
         os.makedirs(save_path, exist_ok=True)
         with open(filename, 'w') as f:
-            json.dump(results, f, indent=4) 
+            json.dump(results, f, indent=4)

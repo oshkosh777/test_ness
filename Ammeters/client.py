@@ -6,8 +6,9 @@ def request_current_from_ammeter(port: int, command: bytes):
         s.connect(('localhost', port))
         s.sendall(command)
         data = s.recv(1024)
+        value = data.decode('utf-8')
         if data:
-            print(f"Received current measurement from port {port}: {data.decode('utf-8')} A")
+            print(f"Received current measurement from port {port}: {value} A")
         else:
             print("No data received.")
-
+        return value
